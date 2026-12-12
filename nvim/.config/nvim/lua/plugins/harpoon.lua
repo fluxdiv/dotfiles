@@ -1,0 +1,371 @@
+return {}
+-- local previewers = require("telescope.previewers")
+-- local ts_config = require("telescope.config").values
+-- local utils = require('utils')
+-- local ns = vim.api.nvim_create_namespace("")
+-- local legends = require('legend_registry')
+--
+-- -- https://github.com/nvim-telescope/telescope.nvim/issues/2786
+-- local tag_previewer = function()
+--   local jump_to_line = function(self, bufnr, entry)
+--     vim.api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
+--     vim.api.nvim_buf_add_highlight(
+--       bufnr, ns, "TelescopePreviewLine",
+--       entry.lnum - 1, 0, -1
+--     )
+--     vim.api.nvim_win_set_cursor(self.state.winid, { entry.lnum, 0 })
+--     vim.api.nvim_buf_call(bufnr, function()
+--       -- vim.cmd "norm! zt"
+--       vim.cmd "norm! zz"
+--     end)
+--   end
+--
+--   return previewers.new_buffer_previewer({
+--     title = "Harpoon Tags",
+--     get_buffer_by_name = function(self, entry)
+--       return entry.path
+--     end,
+--     define_preview = function(self, entry)
+--       local p = entry.path
+--       return ts_config.buffer_previewer_maker(p, self.state.bufnr, {
+--         bufname = self.state.bufname,
+--         winid = self.state.winid,
+--         callback = function(bufnr)
+--           jump_to_line(self, bufnr, entry)
+--         end,
+--       })
+--     end,
+--   })
+-- end
+--
+-- local function toggle_telescope_harpoon(harpoon_list)
+--   local display_entries = {}
+--   local display_to_ctx = {}
+--
+--   for _, item in ipairs(harpoon_list.items) do
+--     local file_path = item.value.file
+--     local line_num = item.value.line
+--     local ordinal = string.format("%s:%d", file_path, line_num)
+--     local display_entry = {
+--       -- ordinal used for sorting fzf
+--       ordinal = ordinal,
+--       -- what is displayed in picker
+--       -- display = string.format("%s:%d", utils.short_path(file_path), line_num),
+--       display = string.format("%s:%d", vim.fn.fnamemodify(file_path, ":t"), line_num),
+--       -- value additinal property use as needed
+--       value = ordinal
+--     }
+--
+--     table.insert(display_entries, display_entry)
+--     display_to_ctx[ordinal] = vim.tbl_deep_extend(
+--       'force',
+--       display_entry,
+--       {
+--         path = file_path,
+--         lnum = line_num
+--       }
+--     )
+--   end
+--
+--
+--   local hover_box_win = -1
+--
+--
+--   require("telescope.pickers").new({}, {
+--     prompt_title = "Harpoon File + Line",
+--     -- https://github.com/nvim-telescope/telescope.nvim/blob/master/lua/telescope/make_entry.lua
+--     finder = require("telescope.finders").new_table(
+--       {
+--         results = display_entries,
+--         entry_maker = function(entry)
+--           return display_to_ctx[entry.ordinal]
+--         end,
+--       }
+--     ),
+--     sorter = require("telescope.config").values.generic_sorter({}),
+--     previewer = tag_previewer(),
+--     attach_mappings = function(_, map)
+--
+--       -- ================================ Close Picker
+--       map("n", "<C-[>", function(prompt_bufnr)
+--         -- close hoverbox if open
+--         if hover_box_win ~= -1 then
+--           if vim.api.nvim_win_is_valid(hover_box_win) then
+--             vim.api.nvim_win_close(hover_box_win, true)
+--             hover_box_win = -1
+--           end
+--         end
+--         require('telescope.actions').close(prompt_bufnr)
+--       end)
+--
+--
+--       -- ================================ Select entry
+--       map("n", "<CR>", function(prompt_bufnr)
+--         local selection = require("telescope.actions.state").get_selected_entry()
+--         local selected_item = display_to_ctx[selection.ordinal]
+--         if selected_item then
+--           -- close hover box if open
+--           if hover_box_win ~= -1 then
+--             if vim.api.nvim_win_is_valid(hover_box_win) then
+--               vim.api.nvim_win_close(hover_box_win, true)
+--               hover_box_win = -1
+--             end
+--           end
+--           -- close telescope prompt
+--           require("telescope.actions").close(prompt_bufnr)
+--           -- Open the file in a new buffer
+--           local buf = vim.fn.bufnr(selected_item.path, true) -- Get buffer if exists, else create new
+--           vim.api.nvim_set_current_buf(buf) -- Set as current buffer
+--
+--           -- Find the window that contains this buffer
+--           local target_win = nil
+--           for _, win in ipairs(vim.api.nvim_list_wins()) do
+--             if vim.api.nvim_win_get_buf(win) == buf then
+--               target_win = win
+--               break
+--             end
+--           end
+--
+--           -- Ensure the buffer is fully loaded before setting the cursor
+--           vim.api.nvim_buf_call(buf, function()
+--             vim.api.nvim_command("edit " .. vim.fn.fnameescape(selected_item.path))
+--           end)
+--
+--           -- Move cursor to the correct line in the correct window
+--           if target_win and selected_item.lnum and selected_item.lnum > 0 then
+--             vim.api.nvim_win_set_cursor(target_win, {selected_item.lnum, 0})
+--             vim.api.nvim_win_call(target_win, function()
+--               vim.api.nvim_feedkeys("zz", "n", false)
+--             end)
+--           end
+--         end
+--       end)
+--
+--       -- ============================= Show full path with `K`
+--       map("n", "K", function(prompt_bufnr)
+--         if hover_box_win ~= -1 then
+--           if vim.api.nvim_win_is_valid(hover_box_win) then
+--             vim.api.nvim_win_close(hover_box_win, true)
+--             hover_box_win = -1
+--           end
+--         else
+--           local telescope_state = require("telescope.actions.state")
+--           -- trying to get hover box in right spot in results win here
+--           local current_picker = telescope_state.get_current_picker(prompt_bufnr)
+--           local results_win_maybe = current_picker.results_win
+--           if vim.api.nvim_win_is_valid(results_win_maybe) then
+--             -- foo = { 250, 0 } where 250 is bottom line of results win
+--             local foo = vim.api.nvim_win_get_cursor(results_win_maybe)
+--             -- utils.toast_log("", 1000, "cursor: " .. vim.inspect(foo))
+--             local selection = telescope_state.get_selected_entry()
+--             local win_id = utils.show_hover_box_harpoon({
+--               selection.path,
+--               "Line: " .. selection.lnum
+--             }, results_win_maybe, foo[1])
+--             hover_box_win = win_id
+--           end
+--
+--
+--           -- =====
+--           -- local selection = telescope_state.get_selected_entry()
+--           -- local win_id = utils.show_hover_box_harpoon({selection.path, "Line: " .. selection.lnum})
+--           -- hover_box_win = win_id
+--         end
+--       end)
+--
+--       -- =========================== Delete harpoon tag from telescope list
+--       map("n", "D", function(prompt_bufnr)
+--         local harpoon = require('harpoon')
+--         local telescope_state = require("telescope.actions.state")
+--         local selection = telescope_state.get_selected_entry()
+--         local current_picker = telescope_state.get_current_picker(prompt_bufnr)
+--         -- local selected_item = display_to_ctx[selection.ordinal]
+--
+--         -- selection.index does exist
+--         -- selection looks like:
+--         -- local ex = {  
+--         --   display = ".../.config/nvim/init.lua:663",
+--         --   index = 1,
+--         --   lnum = 663,
+--         --   ordinal = "/home/user/.config/nvim/init.lua:663",
+--         --   path = "/home/user/.config/nvim/init.lua",
+--         --   value = "/home/user/.config/nvim/init.lua:663"
+--         -- }
+--
+--         table.remove(harpoon:list("tags").items, selection.index)
+--         local new_list = harpoon:list("tags")
+--
+--         -- each item is structured like
+--         -- local ex_item = {
+--         --   context = {},
+--         --   value = {
+--         --     file = "/home/user/.config/nvim/init.lua",
+--         --     line = 663
+--         --   }
+--         -- }
+--         --
+--         -- clear display_entries && display_to_ctx
+--         display_entries = {}
+--         display_to_ctx = {}
+--
+--         for i = 1, new_list._length do
+--           local item = new_list.items[i]
+--           if item ~= nil then
+--             local file_path = item.value.file
+--             local line_num = item.value.line
+--             local ordinal = string.format("%s:%d", file_path, line_num)
+--             local display_entry = {
+--               -- ordinal used for sorting fzf
+--               ordinal = ordinal,
+--               -- what is displayed in picker
+--               -- display = string.format("%s:%d", utils.short_path(file_path), line_num),
+--               display = string.format("%s:%d", vim.fn.fnamemodify(file_path, ":t"), line_num),
+--               -- value additinal property use as needed
+--               value = ordinal,
+--             }
+--             table.insert(display_entries, display_entry)
+--             display_to_ctx[ordinal] = vim.tbl_deep_extend(
+--               'force',
+--               display_entry,
+--               {
+--                 path = file_path,
+--                 lnum = line_num
+--               }
+--             )
+--           end
+--         end
+--
+--         -- display_entries && display_to_ctx updated
+--         -- finder = require("telescope.finders").new_table(
+--         --   {
+--         --     results = display_entries,
+--         --     entry_maker = function(entry)
+--         --       return display_to_ctx[entry.ordinal]
+--         --     end,
+--         --   }
+--         -- ),
+--
+--         current_picker:refresh(require("telescope.finders").new_table(
+--           {
+--             results = display_entries,
+--             entry_maker = function(entry)
+--               return display_to_ctx[entry.ordinal]
+--             end,
+--           }
+--         ))
+--
+--         -- local at_idx = harpoon:list("tags"):get(selection.index)
+--
+--         -- if selected_item then
+--         --   vim.api.nvim_notify("del 1", 1, {})
+--         --   -- utils.toast_log("", 3000, "SELECTED ITEM: " .. vim.inspect(selected_item))
+--         --   local harpoon_item = {
+--         --     value = { file = selected_item.path, line = selected_item.lnum },
+--         --     context = {}
+--         --   }
+--         --
+--         --   local tags_list = require('harpoon'):list("tags")
+--         --   local get_by_item = tags_list:get_by_value(harpoon_item)
+--         --   vim.api.nvim_notify("del 2", 1, {})
+--         --   -- require("telescope.actions").remove_selection(prompt_bufnr)
+--         -- end
+--       end)
+--       return true
+--     end
+--   }):find()
+-- end
+--
+-- legends.keymaps({
+--   {
+--     '<Leader>t',
+--     function()
+--       local tags_list = require('harpoon'):list("tags")
+--       tags_list:add()
+--       utils.toast_log("", 1000, "Tagged")
+--     end,
+--     mode = { 'n' },
+--     description = "Add harpoon tag"
+--   },
+--   {
+--     '<Leader>st',
+--     function()
+--       toggle_telescope_harpoon(require('harpoon'):list("tags"))
+--     end,
+--     description = "SEARCH | Harpoon Tags"
+--   },
+--   -- {
+--   --   '<Leader>dt',
+--   --   function()
+--   --     -- get file path of current buffer
+--   --     local bufnr = vim.api.nvim_get_current_buf()
+--   --     local fp = vim.api.nvim_buf_get_name(bufnr)
+--   --     -- get line number of cursor
+--   --     local line_num = vim.api.nvim_win_get_cursor(0)[1]
+--   --
+--   --     if fp ~= "" then
+--   --       local tags_list = require('harpoon'):list("tags")
+--   --       -- tags_list:
+--   --     end
+--   --     -- look through harpoon list to find match
+--   --     -- delete
+--   --   end,
+--   --   description = "Delete harpoon tag at cursor"
+--   -- }
+-- })
+--
+-- legends.commands({
+--   {
+--     ':HCT',
+--     function()
+--       local tags_list = require('harpoon'):list("tags")
+--       tags_list:clear()
+--       utils.toast_log("", 1500, "Harpoon tags list cleared")
+--     end,
+--     description = "Clear all Harpoon entries in 'tags' list",
+--   }
+-- })
+--
+--
+-- return {
+--   {
+--     "ThePrimeagen/harpoon",
+--     branch = "harpoon2",
+--     dependencies = { "nvim-lua/plenary.nvim" },
+--     lazy = false,
+--     priority = 1000,
+--     config = function()
+--       require('harpoon'):setup({
+--         ["tags"] = {
+--           create_list_item = function(possible_value)
+--             local bufnr = vim.api.nvim_get_current_buf()
+--             local file_path = vim.api.nvim_buf_get_name(bufnr)
+--             local line_num = vim.api.nvim_win_get_cursor(0)[1] -- Get current line num
+--             if file_path == "" then
+--               return nil -- Ignore unsaved files
+--             end
+--
+--             return {
+--               value = { file = file_path, line = line_num }, -- Store as a table
+--               context = {},
+--             }
+--           end,
+--           -- Custom behavior for selecting an item from the list
+--           select = function(list_item, list, option)
+--             if not list_item or not list_item.value then
+--               return
+--             end
+--
+--             local file_path = list_item.value.file
+--             local line_num = list_item.value.line
+--
+--             -- Open the file
+--             vim.cmd("edit " .. file_path)
+--
+--             -- Move cursor to stored line
+--             vim.api.nvim_win_set_cursor(0, { line_num, 0 })
+--           end
+--         }
+--       })
+--     end,
+--   }
+-- }
