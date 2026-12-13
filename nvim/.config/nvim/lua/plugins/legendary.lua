@@ -2,6 +2,16 @@ local legends = require('legend_registry')
 
 -- Misc keymaps/commands/legendary functions set here,
 -- plugin specific are set in their respective files
+
+-- Have "gc" selection commenting return cursor to where
+-- it was when "gc" was executed instead of the 1st line of the selection
+local native_gc = vim.fn.maparg('gc', 'x', false, true).callback
+vim.keymap.set('x', 'gc', function()
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  return native_gc()
+    .. string.format('<Cmd>call cursor(%d, %d)<CR>', row, col + 1)
+end, { expr = true, desc = 'Toggle comment without moving cursor' })
+
 legends.functions({
   {
     function()
@@ -50,7 +60,6 @@ legends.keymaps({
 -- 'c': command-line
 -- 'o': operator-pending
 
-
 -- Remaps don't work in item groups
 legends.keymaps({
   -- ========== Split Navigating ==============
@@ -61,8 +70,8 @@ legends.keymaps({
 
   -- ========== Clipboard ====================
   { '<space>y', '"+ygv', mode = {'v'}, description = '"+ygv' },
+
   -- ========== Deleting Things ==============
-  -- === text ===
   -- Delete to blackhole register instead of overwriting clipboard
   { 'd', '"_d', mode = { 'n', 'x' }, hide = true },
   { 'D', '"_D', mode = { 'n', 'x' }, hide = true },
@@ -70,22 +79,8 @@ legends.keymaps({
   { 'c', '"_c', mode = { 'n', 'x' }, hide = true },
   { 'C', '"_C', mode = { 'n', 'x' }, hide = true },
   -- {'<space>d', '"_d', mode = {'v','n'},},
-  {
-    '<space>dd', '"_dd', mode = {'v','n'},
-    description = 'Delete to black hole instead of copying'
-  },
-  -- === harpoon tags ===
+  { '<Leader>dd', '"_dd', mode = {'v','n'} },
   -- ========== Diagnostics ===================
-  -- trouble diagnostic list
-  -- keymap.set('n', '<leader>q', vim.diagnostic.setloclist, {desc='Open diag list'})
-  {
-    '<Leader>fd', vim.diagnostic.goto_prev, mode = {'n'},
-    description = 'Go to previous diagnostic message'
-  },
-  {
-    '<Leader>fD', vim.diagnostic.goto_next, mode = {'n'},
-    description = 'Go to next diagnostic message'
-  },
   {
     '<Leader>e', vim.diagnostic.open_float, mode = {'n'},
     description = 'Open floating diagnostic message'
@@ -108,18 +103,12 @@ legends.keymaps({
       -- srow is start selection line, erow is end selection line
       local _, srow, scol = unpack(vim.fn.getpos('v'))
       local _, erow, ecol = unpack(vim.fn.getpos('.'))
-      -- utils.toast_log("", 3000, "srow:" .. srow .. "scol:" .. scol)
-      -- utils.toast_log("", 3000, "erow:" .. erow .. "ecol:" .. ecol)
-
       local lines
-
       if srow > erow then
         lines = vim.api.nvim_buf_get_lines(0, erow - 1, srow, true)
       else
         lines = vim.api.nvim_buf_get_lines(0, srow - 1, erow, true)
       end
-      -- for idx, line in ipairs(lines) do
-      -- end
       vim.api.nvim_buf_set_lines(buf, erow, erow, false, lines)
     end,
     mode = {'v'},

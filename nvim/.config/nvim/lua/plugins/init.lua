@@ -1,6 +1,5 @@
 -- ============= Misc plugins =============
 -- which-key.nvim
--- numToStr/Comment.nvim
 -- mini.move
 -- mini.splitjoin
 -- ========================================
@@ -33,21 +32,6 @@ return {
         wo = {},
       },
     }
-  },
-  {
-    'numToStr/Comment.nvim',
-    config = function ()
-      require('Comment').setup({
-        toggler = {
-          line = 'gcc',
-          block = 'gbc'
-        },
-        opleader = {
-          line = 'gc',
-          block = 'gb'
-        }
-      })
-    end,
   },
   {
     -- highlight then <alt + hjkl> to move text in any direction
