@@ -1,0 +1,339 @@
+# "$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+
+# [┌─](green bold)[](#000000)[ ∇ fluxdiv$hostname$sudo ∇ ](green bold bg:#000000)\
+# [┌─](green bold)[](#000000)[ ∇ fluxdiv$hostname$sudo $shell::  ](green bold bg:#000000)\
+
+format = """
+[┌─](green)[](#000000)[ ∇ fluxdiv$hostname$sudo $shell::  ](green bg:#000000)\
+[$directory\
+$git_branch\
+$git_status\
+$c\
+$cmake\
+$cobol\
+$daml\
+$dart\
+$deno\
+$dotnet\
+$elixir\
+$elm\
+$erlang\
+$fennel\
+$golang\
+$guix_shell\
+$haskell\
+$haxe\
+$helm\
+$java\
+$julia\
+$kotlin\
+$gradle\
+$lua\
+$nim\
+$nodejs\
+$ocaml\
+$opa\
+$perl\
+$php\
+$pulumi\
+$purescript\
+$python\
+$raku\
+$rlang\
+$red\
+$ruby\
+$rust\
+$scala\
+$solidity\
+$swift\
+$terraform\
+$vlang\
+$vagrant\
+$zig\
+$buf\
+$nix_shell\
+$conda\
+$meson\
+$spack\
+$memory_usage\
+$aws](bg:#000000)[](#000000)
+$character"""
+
+[directory]
+format = '[$path]($style)[$read_only]($read_only_style) ' 
+style = 'cyan bg:#000000'
+truncation_symbol = '../'
+
+[character]
+success_symbol = """[│](green)
+[└─>](green)"""
+error_symbol = """[✗](red)
+[└─>](red)"""
+
+[hostname]
+trim_at = ''
+# Only show hostname if in ssh session
+ssh_only = true
+format = '[@$hostname](green dimmed bg:#000000)'
+
+[username]
+style_user = "green bg:#000000"
+style_root = "blue bg:#000000"
+format = "[$user]($style)"
+show_always = true
+
+[sudo]
+style = "fg:8 dimmed bg:#000000"
+symbol = "🧙"
+format = "[ as $symbol]($style)"
+disabled = false
+
+[shell]
+fish_indicator = ':  [󰛢](fg:#00bbff bg:0) '
+bash_indicator = ':  [](fg:214 bg:0) '
+disabled = false
+style = 'green bg:#000000'
+# format = "[$symbol]($style)"
+
+[package]
+disabled = false
+
+[git_branch]
+symbol = " "
+style = "purple bg:#000000"
+format = '[on](fg:8 bg:#000000) [$symbol$branch(:$remote_branch)]($style) '
+
+[git_state]
+format = '[\xxx ($state( $progress_current of $progress_total)\)]($style) '
+cherry_pick = "[🍒 PICKING](red)"
+
+[git_status]
+style = "red bg:#000000"
+format = '([\[ $all_status$ahead_behind\]]($style) )'
+# conflicted = "conflicted 🏳 "
+conflicted = "conflicted "
+ahead = "ahead ⇡${count}"
+diverged = "diverged⇕ ahead⇡${ahead_count} behind⇣${behind_count} "
+behind = "behind ⇣${count}"
+up_to_date = "up to date ✓ "
+# untracked = "untracked 🤷 "
+# stashed = "stashed 📦 "
+# modified = "modified 📝 "
+untracked = "untracked "
+stashed = "stashed "
+modified = "modified "
+staged = 'staged [++\($count\)](green) '
+# renamed = "renamed 👅 "
+# deleted = "deleted  "
+renamed = "renamed "
+deleted = "deleted "
+
+[c]
+style = "dimmed bg:#000000"
+# symbol = " "
+symbol = "C "
+format = "[via $symbol(\\[$name $version\\] )]($style)"
+detect_extensions = ['c', 'h']
+
+[cpp]
+style = "dimmed bg:#000000"
+symbol = "C++ "
+format = "[via $symbol(\\[$name $version\\] )]($style)"
+detect_extensions = ['cpp', 'hpp']
+
+[cmake]
+style = "dimmed bg:#000000"
+symbol = "cmake "
+format = "[via $symbol($version )]($style)"
+
+[cobol]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[daml]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[dart]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[deno]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[dotnet]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[elixir]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[elm]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[erlang]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[fennel]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[golang]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[guix_shell]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[haskell]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[haxe]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[helm]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[java]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[julia]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[kotlin]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[gradle]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[lua]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[nim]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[nodejs]
+symbol = '󰎙 '
+style = "bg:#000000"
+format = '[[via](dimmed bg:#000000) [$symbol($version )](fg:14 bg:#000000)](bg:#000000)'
+
+[ocaml]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[opa]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[perl]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[php]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[pulumi]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[purescript]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[python]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+# format = "[via 󱔎  ($version )]($style)"
+
+[raku]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[rlang]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[red]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[ruby]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[rust]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[scala]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[solidity]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[swift]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[terraform]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[vlang]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[vagrant]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[zig]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[buf]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[nix_shell]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[conda]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[meson]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[spack]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
+[memory_usage]
+style = "blue dimmed bg:#000000"
+
+[aws]
+style = "dimmed bg:#000000"
+format = "[via $symbol($version )]($style)"
+
