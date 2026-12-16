@@ -4,43 +4,43 @@
 
 1. Linux initializes environment
 2. Bash starts as a login shell
-3. `/etc/profile`/`/etc/profile.d/` sourced
-4. [`.profile`]() sourced for PATH
-  - Initializes Rust/Cargo
-  - Adds various directories to PATH
-  - Sources [`.bashrc`]() after PATH initialization
-5. [`.bashrc`]() inits bash settings/aliases/prompt
+3. `/etc/profile` & `/etc/profile.d/` sourced
+4. [`.profile`](/bash/.profile) sourced for PATH
+    - Initializes Rust/Cargo
+    - Adds various directories to PATH
+    - Sources [`.bashrc`](/bash/.bashrc) after PATH initialization
+5. [`.bashrc`](/bash/.bashrc) inits bash settings/aliases/prompt
 
 Upon starting fish:
 
 6. Fish inherits the env exported by bash (PATH, etc)
-7. Fish sources [`conf.d/*`]()
-8. Fish sources [`config.fish`]()
-  - `private.fish` is sourced if it exists
-9. Functions in [`functions/`]() are loaded when invoked
+7. Fish sources [`conf.d/*`](/fish/.config/fish/conf.d/)
+8. Fish sources [`config.fish`](/fish/.config/fish/config.fish)
+    - `private.fish` sourced if present
+9. Functions in [`functions/`](/fish/.config/fish/functions/) are loaded when invoked
 
 Upon starting Tmux via `newt`:
 
 10. Tmux starts a server & captures env of process
-11. Tmux loads [`tmux.conf`]()
+11. Tmux loads [`tmux.conf`](/tmux/.config/tmux/tmux.conf)
 12. Each window gets a Fish shell
 
 Upon opening additional Tmux windows:
 
 13. Window inherits the Tmux env
 14. Bash starts as a login shell (default Tmux shell)
-15. [`.profile`]() and [`.bashrc`]() are sourced again
+15. [`.profile`](/bash/.profile) and [`.bashrc`](/bash/.bashrc) are sourced again
 
 ---
 
 ## Bash
 
-[`.profile`]()
+[`.profile`](/bash/.profile)
 - Sourced by bash login shells
 - Initializes PATH
 - Sources `.bashrc` after PATH initialization
 
-[`.bashrc`]()
+[`.bashrc`](/bash/.bashrc)
 - Automatically sourced by interactive non-login bash shells
 - Also sourced manually by `.profile`
 - Returns early if shell is non-interactive
@@ -50,11 +50,11 @@ Upon opening additional Tmux windows:
 
 ## Tmux
 
-[`tmux/.config/tmux/tmux.conf`]()
+[`tmux/.config/tmux/tmux.conf`](/tmux/.config/tmux/tmux.conf)
 - Loaded when Tmux server starts
 - Defines keybindings, behavior, etc
 
-[`tmux/.config/tmux/style.conf`]()
+[`tmux/.config/tmux/style.conf`](/tmux/.config/tmux/style.conf)
 - Sourced by `tmux.conf`
 - Styling
 
@@ -65,21 +65,16 @@ Upon opening additional Tmux windows:
 ---
 
 ## Fish
-[`.bashrc`]()
 
-[`fish/.config/fish/conf.d/`]()
+[`fish/.config/fish/conf.d/*`](/fish/.config/fish/conf.d/)
 - Auto-sourced during startup
 - Loaded before main `config.fish`
 
-[`fish/.config/fish/functions/`]()
+[`fish/.config/fish/functions/`](/fish/.config/fish/functions/)
 - One fish function per file, file name == function name
 - Loaded on-demand automatically when invoked
 
-[`fish/.config/fish/completions/`]()
-- Command specific autocomplete definitions
-- Loaded on demand
-
-[`fish/.config/fish/config.fish`]()
+[`fish/.config/fish/config.fish`](/fish/.config/fish/config.fish)
 - Main Fish config file
 - Loaded in both interactive & non-interactive sessions
 
