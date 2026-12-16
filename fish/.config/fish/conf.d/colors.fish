@@ -8,7 +8,7 @@ fish_config theme choose ayu-mirage
 # File type                   Default          My config
 # --------------------------  ---------------  -------------------
 # Directories                 Bold blue        Cyan
-# Symbolic links              Bold cyan        Blue
+# Symbolic links              Bold cyan        Yellow
 # Executables                 Bold green       Green
 # Archives                    Bold red         Red
 # Images/videos               Bold magenta     Magenta
@@ -22,11 +22,13 @@ set -gx LS_COLORS (dircolors -c | string split "'")[2]
 # Remove bold from common file types
 set -gx LS_COLORS (string replace -ar '=01;([0-9]+):' '=$1:' $LS_COLORS)
 
-# Swap directory and symlink colors
+# Directories cyan
 set -gx LS_COLORS (string replace 'di=34:' 'di=36:' $LS_COLORS)
-set -gx LS_COLORS (string replace 'ln=36:' 'ln=34:' $LS_COLORS)
 
-# Change audio files to blue
+# Symlinks yellow
+set -gx LS_COLORS (string replace 'ln=36:' 'ln=38;5;220:' $LS_COLORS)
+
+# Audio files blue
 set -gx LS_COLORS (string replace -a '=00;36:' '=00;34:' $LS_COLORS)
 
 # Other-writable directories: black text on green background
