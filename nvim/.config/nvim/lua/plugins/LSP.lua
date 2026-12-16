@@ -140,7 +140,6 @@ local lsp_servers = {
           associations = {
             ["Cargo\\.toml$"] = schema_file_name("cargo.toml.json"),
             ["starship\\.toml$"] = schema_file_name("starship.toml.json"),
-            ["seal\\.toml$"] = schema_file_name("seal.toml.json"),
           },
         },
       },
