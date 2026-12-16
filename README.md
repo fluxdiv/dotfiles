@@ -1,15 +1,15 @@
 # dotfiles
 
-My dotfiles, managed with [GNU Stow](https://www.gnu.org/software/stow/).
+Managed with [GNU Stow](https://www.gnu.org/software/stow/)
 
-# Readme Contents
+## Content
 - [Git Hooks](#git-hooks)
 - [Shell](#shell)
     - [Bash](#bash)
     - [Tmux](#tmux)
     - [Fish](#fish)
 
-# Git Hooks
+## Git Hooks
 
 See [`.githooks/`](/.githooks/)
 
