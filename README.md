@@ -1,3 +1,36 @@
+# dotfiles
+
+My dotfiles, managed with [GNU Stow](https://www.gnu.org/software/stow/).
+
+# Readme Contents
+- [Git Hooks](#git-hooks)
+- [Shell](#shell)
+    - [Bash](#bash)
+    - [Tmux](#tmux)
+    - [Fish](#fish)
+
+# Git Hooks
+
+See [`.githooks/`](/.githooks/)
+
+Enable them after cloning:
+```
+chmod +x .githooks/pre-commit
+chmod +x .githooks/commit-msg
+git config --local core.hooksPath .githooks
+```
+
+[`.githooks/pre-commit`](/.githooks/pre-commit)
+- Displays repo status & staged files, requires confirmation
+before committing.
+
+[`.githooks/commit-msg`](/.githooks/commit-msg)
+- Validates commit messages follow a modified
+conventional commit spec. 
+- See [fluxdiv/cc_validator](https://github.com/fluxdiv/cc_validator)
+
+---
+
 # Shell
 
 ## Initialization timeline

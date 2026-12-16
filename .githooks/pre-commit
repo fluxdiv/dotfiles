@@ -1,0 +1,27 @@
+#!/bin/sh
+
+echo "==========================================================="
+echo " Dotfiles pre-commit security check"
+echo "==========================================================="
+echo
+
+git status -suall || exit 1
+
+echo
+echo "Verify that you aren't committing any sensitive or unintended files."
+echo "Use 'git diff --cached' to inspect the staged contents."
+echo
+
+printf "Proceed with commit? [y/N]: "
+
+read -r answer </dev/tty || exit 1
+
+case "$answer" in
+    y|Y|yes|YES)
+        exit 0
+        ;;
+    *)
+        echo "Commit aborted."
+        exit 1
+        ;;
+esac
