@@ -3,11 +3,82 @@
 Managed with [GNU Stow](https://www.gnu.org/software/stow/)
 
 ## Content
+- [Stow usage](#stow-usage)
+    - [dotadd.sh](#dotaddsh)
 - [Git Hooks](#git-hooks)
 - [Shell](#shell)
     - [Bash](#bash)
     - [Tmux](#tmux)
     - [Fish](#fish)
+    - [Starship](#starship)
+- [Neovim](#neovim)
+- [Schemas](#schemas)
+- [Tools](#tools)
+
+---
+
+## Stow usage
+
+Each top level directory is a separate Stow package.
+
+The contents of each package mirror their intended paths relative to `$HOME`.
+
+Run from `~/.dotfiles/`:
+```
+stow -nv <package>             # Preview
+stow <package>                 # Stow
+stow -R <package>              # Restow
+stow -D <package>              # Unstow
+stow --no-folding <package>    # Symlink individual files
+```
+`--no-folding` keeps dirs as real dirs, rather than symlinking them.
+
+Useful when an app generates files that should remain outside the repo.
+
+### dotadd.sh
+
+[`dotadd.sh`](/dotadd.sh):
+- Moves an existing file or directory into a Stow package (preserving its path relative to `$HOME`)
+    - Creates directory in `dotfiles/` for package if needed
+- Then runs Stow
+
+Usage:
+```
+dotadd.sh <package> <path>
+```
+Examples:
+```
+# Stow an entire directory
+#    - Creates /.dotfiles/nvim/ dir (package) if needed
+#    - Moves ~/.config/nvim into /.dotfiles/nvim/.config/nvim
+#    - Symlinks ~/.config/nvim -> /.dotfiles/nvim/.config/nvim
+dotadd.sh nvim ~/.config/nvim
+
+# Stow an individual file
+#    - Creates /.dotfiles/starship/ dir (package) if needed
+#    - Moves ~/.config/starship.toml into /.dotfiles/starship/.config/starship.toml
+#    - Symlinks ~/.config/starship.toml -> /.dotfiles/starship/.config/starship.toml
+dotadd.sh starship ~/.config/starship.toml
+
+# Stow multiple individual files in the same package
+#    - Creates /.dotfiles/tmux/ dir (package) if needed
+#    - Moves both into /.dotfiles/tmux/.config/_.conf
+#    - Symlinks original -> new location
+dotadd.sh tmux ~/.config/tmux/tmux.conf
+dotadd.sh tmux ~/.config/tmux/style.conf
+
+# Stow files in the home directory
+#    - Creates /.dotfiles/bash/ dir (package) if needed
+#    - Moves both into /.dotfiles/bash/
+#    - Symlinks original -> new location
+dotadd.sh bash ~/.bashrc
+dotadd.sh bash ~/.profile
+```
+
+- **Does not apply `--no-folding`**
+- Rejects paths outside `$HOME`, existing symlinks and existing destinations
+
+---
 
 ## Git Hooks
 
@@ -138,3 +209,71 @@ Global vars take precedence over universal vars of the same name.
   - List universal var names
 - `set -eU FOO`
   - Erase a universal var (deletes from fish_variables)
+
+---
+
+## Starship
+
+[`starship/.config/starship.toml`](/starship/.config/starship.toml)
+
+- Shell prompt config
+- Used by both Bash & Fish if installed
+
+---
+
+# Neovim
+
+See [`nvim/.config/nvim/`](/nvim/.config/nvim/)
+
+[`init.lua`](/nvim/.config/nvim/init.lua)
+- General settings
+
+[`lua/plugins/`](/nvim/.config/nvim/lua/plugins/)
+- Modular plugin configs
+
+[`lua/plugins/LSP.lua`](/nvim/.config/nvim/lua/plugins/LSP.lua)
+- LSP config & installation
+- Schema associations (see [`Schemas`](#schemas) section below)
+
+[`lua/legend_registry.lua`](/nvim/.config/nvim/lua/legend_registry.lua)
+- Central registry for keymaps, commands & functions
+- See also: [`plugins/legendary.lua`](/nvim/.config/nvim/lua/plugins/legendary.nvim)
+
+[`lua/utils.lua`](/nvim/.config/nvim/lua/utils.lua)
+- Shared utilities
+
+[`after/ftplugin/`](/nvim/.config/nvim/after/ftplugin/)
+- Filetype-specific editor settings
+
+---
+
+# Schemas
+
+See [`schemas/.schemas/`](/schemas/.schemas/)
+
+JSON Schemas used by Neovim's language servers to provide autocomplete 
+and hover docs when editing config files.
+
+Language servers are configured in [`LSP.lua`](/nvim/.config/nvim/lua/plugins/LSP.lua):
+- `taplo` for TOML files
+- `jsonls` for JSON files
+
+Included schemas:
+- [`cargo.toml.json`](/schemas/.schemas/cargo.toml.json)
+- [`starship.toml.json`](/schemas/.schemas/starship.toml.json)
+
+See [`schema_walkthrough.md`](/schemas/.schemas/schema_walkthrough.md)
+for instructions on generating schemas for custom applications
+& integrating them with the LSP setup.
+
+---
+
+# Tools
+
+[sharkdp/bat](https://github.com/sharkdp/bat)
+- `cat` alternative with syntax highlighting
+- [Config](/bat/.config/bat/config)
+
+[fluxdiv/bfi](https://github.com/fluxdiv/bfi)
+- CLI tool for displaying configurable file & directory information
+- [Config](/bfi/.config/bfi/config.json)
