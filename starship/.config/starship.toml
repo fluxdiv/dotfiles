@@ -1,9 +1,4 @@
-# "$schema" = 'https://starship.rs/config-schema.json'
-
 add_newline = true
-
-# [┌─](green bold)[](#000000)[ ∇ fluxdiv$hostname$sudo ∇ ](green bold bg:#000000)\
-# [┌─](green bold)[](#000000)[ ∇ fluxdiv$hostname$sudo $shell::  ](green bold bg:#000000)\
 
 format = """
 [┌─](green)[](#000000)[ ∇ fluxdiv$hostname$sudo $shell::  ](green bg:#000000)\

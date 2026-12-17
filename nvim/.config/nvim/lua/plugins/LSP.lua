@@ -137,8 +137,10 @@ local lsp_servers = {
       evenBetterToml = {
         schema = {
           enabled = true,
+          catalogs = {},
           associations = {
             ["Cargo\\.toml$"] = schema_file_name("cargo.toml.json"),
+            ['/\\.cargo/config\\.toml$'] = schema_file_name('cargo-config.toml.json'),
             ["starship\\.toml$"] = schema_file_name("starship.toml.json"),
           },
         },
