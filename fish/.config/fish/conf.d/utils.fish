@@ -18,6 +18,10 @@ function ls
     command ls --color=auto --indicator-style=none $argv
 end
 
+function la
+    command ls -a --color=auto --indicator-style=none $argv
+end
+
 # Alias for neovim term
 function nt
     # command nvim --cmd ':term'
