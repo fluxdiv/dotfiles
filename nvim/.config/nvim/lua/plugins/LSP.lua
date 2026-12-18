@@ -14,6 +14,23 @@ legends.functions({
   },
 })
 
+legends.commands({
+  {
+    ':LspHealth',
+    function()
+      vim.cmd('checkhealth vim.lsp')
+    end,
+    description = 'Display LSP health & client information',
+  },
+  {
+    ':LspPrintAttached',
+    function()
+      vim.print(vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients({ bufnr = 0 })))
+    end,
+    description = 'Print attached LSP clients'
+  }
+})
+
 -- Autocommand for bindings when LSP attaches
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('CustomLspAttach', { clear = true }),
@@ -83,9 +100,10 @@ local function next_diagnostic(count)
   local severity = vim.diagnostic.severity
   local counts = vim.diagnostic.count(0)
 
-  -- errors have priority
+  -- priority: errors > warnings > info | hint
   local target = counts[severity.ERROR] and severity.ERROR
               or counts[severity.WARN] and severity.WARN
+              or (counts[severity.INFO] or counts[severity.HINT]) and {severity.INFO, severity.HINT}
 
   if not target then
     vim.notify('No diagnostic to jump to', vim.log.levels.INFO)
@@ -122,16 +140,37 @@ local function schema_file_name(path)
   return vim.uri.from_fname(schemas_dir .. path)
 end
 
+-- Every LSP in this list is auto-installed by Mason (if not already)
 local lsp_servers = {
   bashls = {},
-  clangd = {},
   fish_lsp = {},
-  -- jdtls = {},
-  jsonls = {},
-  pyright = {},
+  clangd = {},
   rust_analyzer = {},
-  -- cssls = {},
-  -- tailwindcss = {},
+  -- jdtls = {},
+  -- pyright = {},
+  ty = {
+    init_options = {
+      -- no external command execution, including uv integration
+      untrustedWorkspace = true,
+    },
+  },
+  ruff = {
+    -- let ty exclusively handle hover docs
+    on_attach = function(client)
+      client.server_capabilities.hoverProvider = false
+    end,
+    init_options = {
+      settings = {
+        -- let ty handle syntax errors to avoid duplicates
+        showSyntaxErrors = false,
+        lint = {
+          -- Add rules to the existing selection
+          extendSelect = { "B", "I", "UP", "SIM", "RUF" },
+        },
+      }
+    },
+  },
+  jsonls = {},
   taplo = {
     settings = {
       evenBetterToml = {
@@ -155,6 +194,8 @@ local lsp_servers = {
       },
     },
   },
+  -- cssls = {},
+  -- tailwindcss = {},
   ts_ls = {
     init_options = {
       preferences = {
